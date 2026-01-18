@@ -1,32 +1,36 @@
-const cloudinary = require('cloudinary').v2;
-import fs from 'fs';
+import { v2 as cloudinary } from "cloudinary";
+import fs from "fs";
 
-const uploadOnCloudinary = async (file) => {
+cloudinary.config({
+  cloud_name: process.env.CLOUD_NAME,
+  api_key: process.env.CLOUD_API_KEY,
+  api_secret: process.env.CLOUD_API_SECRET,
+});
+
+const uploadOnCloudinary = async (filePath) => {
   try {
-    // Configuration
-    cloudinary.config({ 
-        cloud_name: process.env.CLOUD_NAME, 
-        api_key: process.env.CLOUD_API_KEY, 
-        api_secret: process.env.CLOUD_API_SECRET // Click 'View API Keys' above to copy your API secret
+    if (!filePath) return null;
+
+    const result = await cloudinary.uploader.upload(filePath, {
+      folder: "delivery-site",
     });
 
-    // Upload
-    const result = await cloudinary.uploader.upload(file, {
-        folder: 'delivery-site',
-        use_filename: true,
-        unique_filename: false, 
-        overwrite: true,
-    });
-
-    fs.unlinkSync(file); // Remove file from server after upload
+    // 🔥 delete local file AFTER upload
+    fs.unlinkSync(filePath);
 
     return {
-        url: result.secure_url,
-        public_id: result.public_id,
+      url: result.secure_url,
+      public_id: result.public_id,
     };
   } catch (error) {
-    throw new Error('Cloudinary upload failed');
-  } 
+    console.error("Cloudinary upload error:", error);
+
+    if (filePath && fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+
+    throw error;
+  }
 };
 
 export default uploadOnCloudinary;

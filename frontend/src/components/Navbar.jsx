@@ -3,7 +3,9 @@ import { FaShoppingCart, FaSearch } from "react-icons/fa";
 import { FaLocationDot } from "react-icons/fa6";
 import { IoMenu, IoClose } from "react-icons/io5";
 import { useAuth } from "../context/AuthContext";
-import { useCity } from "../context/cityContext";
+import { MdAddToPhotos } from "react-icons/md";
+import { MdOutlinePendingActions } from "react-icons/md";
+import { useCity } from "../context/CityContext";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -12,7 +14,7 @@ const Navbar = () => {
   const profileRef = useRef(null);
 
   const { user, handleLogout } = useAuth();
-  const {city}  = useCity();
+  const { city } = useCity();
   const firstLetter = user?.fullName?.charAt(0)?.toUpperCase() || "U";
 
   // 🔹 Close profile popup when clicking outside
@@ -50,22 +52,52 @@ const Navbar = () => {
           </div>
 
           {/* 🔍 Search Bar */}
-          {
-            user.role==="user" && <div className="flex items-center bg-gray-100 px-3 py-2 rounded-full w-72 hover:shadow-sm transition">
-            <FaSearch className="text-gray-500" />
-            <input
-              type="text"
-              placeholder="Search for dishes, restaurants..."
-              className="ml-2 bg-transparent outline-none w-full text-sm"
-            />
-          </div>
-          }
+          {user.role === "user" && (
+            <div className="flex items-center bg-gray-100 px-3 py-2 rounded-full w-72 hover:shadow-sm transition">
+              <FaSearch className="text-gray-500" />
+              <input
+                type="text"
+                placeholder="Search for dishes, restaurants..."
+                className="ml-2 bg-transparent outline-none w-full text-sm"
+              />
+            </div>
+          )}
+
+          {/* ➕ Add Item (Owner Only) */}
+          {user.role === "owner" && (
+            <>
+              <button className="flex items-center gap-2 hover:text-[#fda860] transition text-gray-700">
+                <MdAddToPhotos />
+                <span>Add Item</span>
+              </button>
+
+              {/* pending orders */}
+              <button className="relative flex items-center gap-2 hover:text-[#fda860] transition text-gray-700">
+                <div className="relative">
+                  <MdOutlinePendingActions size={18} />
+
+                  {/* Badge */}
+                  <span
+                    className="absolute -top-2 -right-2 flex items-center justify-center
+                     w-4 h-4 text-[10px] font-semibold text-white
+                     bg-amber-500 rounded-full"
+                  >
+                    0
+                  </span>
+                </div>
+
+                <span>Orders</span>
+              </button>
+            </>
+          )}
 
           {/* 🛒 My Orders */}
-          <button className="flex items-center gap-2 hover:text-[#fda860] transition text-gray-700">
-            <FaShoppingCart size={18} />
-            <span>My Orders</span>
-          </button>
+          {user.role === "user" && (
+            <button className="flex items-center gap-2 hover:text-[#fda860] transition text-gray-700">
+              <FaShoppingCart size={18} />
+              <span>My Orders</span>
+            </button>
+          )}
 
           {/* 👤 Profile Circle */}
           <div className="relative" ref={profileRef}>
@@ -97,14 +129,14 @@ const Navbar = () => {
         {/* 📱 Mobile Section */}
         <div className="flex items-center gap-4 md:hidden">
           {/* Search Icon */}
-          {
-            user.role==="user" && <button
-            onClick={() => setSearchOpen(true)}
-            className="text-gray-700 text-xl hover:text-[#fda860] transition"
-          >
-            <FaSearch />
-          </button>
-          }
+          {user.role === "user" && (
+            <button
+              onClick={() => setSearchOpen(true)}
+              className="text-gray-700 text-xl hover:text-[#fda860] transition"
+            >
+              <FaSearch />
+            </button>
+          )}
 
           {/* Menu Button */}
           <button
@@ -125,10 +157,38 @@ const Navbar = () => {
               <span className="font-medium">{city}, IN</span>
             </div>
 
-            <button className="flex items-center gap-2 text-gray-700 hover:text-[#fda860] transition">
-              <FaShoppingCart size={18} />
-              <span>My Orders</span>
-            </button>
+            {/* ➕ Add Item (Owner Only) */}
+            {user.role === "owner" && (
+              <>
+                <button className="flex items-center gap-2 text-gray-700 hover:text-[#fda860] transition">
+                  <MdAddToPhotos size={18} />
+                  <span>Add Item</span>
+                </button>
+                <button className="flex items-center gap-2 text-gray-700 hover:text-[#fda860] transition">
+                  <div className="relative">
+                    <MdOutlinePendingActions size={18} />
+
+                    {/* Badge */}
+                    <span
+                      className="absolute -top-2 -right-2 flex items-center justify-center
+                     w-4 h-4 text-[10px] font-semibold text-white
+                     bg-amber-500 rounded-full"
+                    >
+                      0
+                    </span>
+                  </div>
+                  <span>Orders</span>
+                </button>
+              </>
+            )}
+
+            {/* 🛒 My Orders */}
+            {user.role === "user" && (
+              <button className="flex items-center gap-2 hover:text-[#fda860] transition text-gray-700">
+                <FaShoppingCart size={18} />
+                <span>My Orders</span>
+              </button>
+            )}
 
             {/* Profile (mobile) */}
             <div className="flex items-center justify-between">
@@ -136,7 +196,9 @@ const Navbar = () => {
                 <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#fda860] text-white font-semibold">
                   {firstLetter}
                 </div>
-                <span className="font-medium text-gray-700">{user?.fullName}</span>
+                <span className="font-medium text-gray-700">
+                  {user?.fullName}
+                </span>
               </div>
               <button
                 onClick={handleLogoutUser}

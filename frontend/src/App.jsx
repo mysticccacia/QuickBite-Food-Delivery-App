@@ -9,6 +9,7 @@ import OwnerDashboard from "./Dashboards/OwnerDashboard.jsx";
 import DeliveryDashboard from "./Dashboards/DeliveryDashboard.jsx";
 import RoleRoute from "./routes/RoleRoute.jsx";
 import Unauthorized from "./Pages/Unauthorized.jsx";
+import CreateShop from "./components/CreateShop.jsx";
 
 const App = () => {
   return (
@@ -28,6 +29,7 @@ const App = () => {
 
         <Route element={<RoleRoute allowedRoles={["owner"]} />}>
           <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+          <Route path="/create-shop" element={<CreateShop />} />
         </Route>
 
         <Route element={<RoleRoute allowedRoles={["delivery"]} />}>

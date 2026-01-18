@@ -6,67 +6,75 @@ const CityContext = createContext();
 
 export const CityProvider = ({ children }) => {
   const [city, setCity] = useState("Detecting...");
+  const [state, setState] = useState("");
+  const [address, setAddress] = useState("");
+  const [latitude, setLatitude] = useState(null);
+  const [longitude, setLongitude] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchCity = async (latitude, longitude) => {
+    
+    const fetchCity = async (lat, lon) => {
       try {
-        console.log("Fetching city for coords:", latitude, longitude);
-        const apiKey = import.meta.env.VITE_GEO_APIKEY; // 🔑 Replace with your GeoApify API Key
-        const response = await axios.get(`https://api.geoapify.com/v1/geocode/reverse?lat=${latitude}&lon=${longitude}&format=json&apiKey=${apiKey}`
+        const apiKey = import.meta.env.VITE_GEO_APIKEY;
+
+        const response = await axios.get(
+          `https://api.geoapify.com/v1/geocode/reverse`,
+          {
+            params: {
+              lat,
+              lon,
+              format: "json",
+              apiKey,
+            },
+          }
+        );
+        const place = response?.data?.results?.[0];
+        
+
+        setCity(
+          place?.city ||
+          place?.state_district ||
+          place?.county ||
+          "Unknown"
         );
 
-        console.log(response)
-        const data = await response;
-        console.log(data?.data?.results[0]?.state_district);
-        console.log(data?.data?.results[0]?.city);
-        if (data?.data?.results?.length > 0) {
-          const cityName =
-            data?.data?.results[0]?.state_district ||
-            data?.data?.results[0]?.city ||
-            data?.data?.results[0]?.county ||
-            data?.data?.results[0]?.state ||
-            "Unknown Location";
-          setCity(cityName);
-        } else {
-          setCity("Location not found");
-        }
+        setState(place?.state || "Unknown");
+
+        setAddress(place?.address_line2 || place?.address_line1 || "Unknown Address");
+
       } catch (err) {
-        console.error("Error fetching city:", err);
         setError("Failed to fetch city");
       } finally {
         setLoading(false);
       }
     };
 
-    // Get user's current location
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          fetchCity(latitude, longitude);
+        (pos) => {
+          setLatitude(pos.coords.latitude);
+          setLongitude(pos.coords.longitude);
+          fetchCity(pos.coords.latitude, pos.coords.longitude);
         },
-        (err) => {
-          console.error("Geolocation error:", err);
-          setError("Permission denied or unavailable");
-          setCity("Unknown");
+        () => {
+          setError("Location permission denied");
           setLoading(false);
         }
       );
-    } else {
-      setError("Geolocation not supported");
-      setCity("Unknown");
-      setLoading(false);
     }
   }, []);
 
   return (
-    <CityContext.Provider value={{ city, loading, error }}>
+    <CityContext.Provider
+      value={{ city, address, state, latitude, longitude, loading, error }}
+    >
       {children}
     </CityContext.Provider>
   );
 };
+
 
 // Custom Hook
 export const useCity = () => useContext(CityContext);

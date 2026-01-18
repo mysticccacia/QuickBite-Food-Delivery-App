@@ -1,23 +1,66 @@
 import Shop from "../models/shop.model.js";
 import uploadOnCloudinary from "../utils/cloudinary.js";
+import cloudinary from "cloudinary";
 
 const createShop = async (req, res) => {
+  
+  console.log("📦 Incoming shop creation request:", req.body);
   try {
-    const { name, city, state, address } = req.body;
+    const { name, city, state, address, latitude, longitude } = req.body;
     const ownerId = req.user._id;
+
+    const lat = parseFloat(latitude);
+    const lon = parseFloat(longitude);
+
+    console.log(req.body);
+
+    // console.log("🧭 Parsed latitude and longitude:", lat, lon);
+
+      // Validate required fields
+      if (isNaN(lat) || isNaN(lon)) {
+  return res.status(400).json({
+    success: false,
+    message: "Invalid latitude or longitude",
+  });
+}
+
+     if (
+      !name ||
+      !city ||
+      !state ||
+      !address ||
+      latitude === undefined ||
+      longitude === undefined
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields including location are required",
+      });
+    }
 
     if (!req.file) {
       return res.status(400).json({ message: "Image is required" });
     }
-
+    console.log("file",req.file);
+    console.log("📁 File path:", req.file.path);
     // Upload image to Cloudinary
     const uploadResult = await uploadOnCloudinary(req.file.path);
+    console.log("☁️ Cloudinary upload result:", uploadResult);
+
+     if (!uploadResult?.url) {
+      return res.status(500).json({
+        success: false,
+        message: "Image upload failed",
+      });
+    }
 
     const newShop = await Shop.create({
       name,
       city,
       state,
       address,
+     latitude: lat,
+      longitude: lon,
       image: uploadResult.url,
       owner: ownerId,
     });
@@ -26,10 +69,15 @@ const createShop = async (req, res) => {
     const populatedShop = await Shop.findById(newShop._id)
       .populate("owner", "name email");
 
-    res.status(201).json(populatedShop);
+    res.status(201).json({
+      success: true,
+      message: "Shop created successfully",
+      shop: populatedShop,
+    });
   } catch (error) {
     res.status(500).json({
-      message: "Server Error",
+      success: false,
+      message: "Server error while creating shop",
       error: error.message,
     });
   }
@@ -89,4 +137,22 @@ const editShop = async (req, res) => {
   }
 };
 
-export { createShop, editShop };
+const getShopByOwner = async (req, res) => {
+  try {
+    const ownerId = req.user._id;
+    const shop = await Shop.findOne({ owner: ownerId }).populate("owner", "name email");
+
+    if (!shop) {
+      return res.status(500).json({ message: "Shop not found for this owner" });
+    }
+    res.status(200).json(shop);
+  } catch (error) {
+    res.status(500).json({
+      message: "Server Error",
+      error: error.message,
+    });
+  }
+};
+
+
+export { createShop, editShop,getShopByOwner };
