@@ -12,7 +12,7 @@ const createShop = async (req, res) => {
     const lat = parseFloat(latitude);
     const lon = parseFloat(longitude);
 
-    console.log(req.body);
+    
 
     // console.log("🧭 Parsed latitude and longitude:", lat, lon);
 
@@ -41,11 +41,10 @@ const createShop = async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ message: "Image is required" });
     }
-    console.log("file",req.file);
-    console.log("📁 File path:", req.file.path);
+    
     // Upload image to Cloudinary
     const uploadResult = await uploadOnCloudinary(req.file.path);
-    console.log("☁️ Cloudinary upload result:", uploadResult);
+    
 
      if (!uploadResult?.url) {
       return res.status(500).json({
@@ -88,8 +87,15 @@ const createShop = async (req, res) => {
 const editShop = async (req, res) => {
   try {
     const { shopId } = req.params;
-    const { name, city, state, address } = req.body;
     const userId = req.user._id;
+
+    const body = req.body || {};
+    const { name, city, state, address } = body;
+
+   
+    
+
+
 
     // 1️⃣ Find shop
     const shop = await Shop.findById(shopId);
@@ -103,10 +109,10 @@ const editShop = async (req, res) => {
     }
 
     // 3️⃣ Update fields if provided
-    if (name) shop.name = name;
-    if (city) shop.city = city;
-    if (state) shop.state = state;
-    if (address) shop.address = address;
+    if (name !== undefined) shop.name = name;
+    if (city !== undefined) shop.city = city;
+    if (state !== undefined) shop.state = state;
+    if (address !== undefined) shop.address = address;
 
     // 4️⃣ If new image uploaded → replace old one
     if (req.file) {
@@ -130,6 +136,7 @@ const editShop = async (req, res) => {
     res.status(200).json(populatedShop);
 
   } catch (error) {
+    console.error("Error updating shop:", error);
     res.status(500).json({
       message: "Failed to update shop",
       error: error.message,
@@ -139,11 +146,17 @@ const editShop = async (req, res) => {
 
 const getShopByOwner = async (req, res) => {
   try {
+     if (!req.user) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
     const ownerId = req.user._id;
-    const shop = await Shop.findOne({ owner: ownerId }).populate("owner", "name email");
+    const shop = await Shop.findOne({ owner: ownerId }).populate("owner", "name email ").populate({
+    path: "item",
+    select: "name price image category foodType",
+  });
 
     if (!shop) {
-      return res.status(500).json({ message: "Shop not found for this owner" });
+      return res.status(400).json(null);
     }
     res.status(200).json(shop);
   } catch (error) {

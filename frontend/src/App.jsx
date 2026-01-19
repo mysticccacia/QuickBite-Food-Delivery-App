@@ -1,4 +1,3 @@
-
 import { Routes, Route, BrowserRouter } from "react-router-dom";
 import Login from "./Pages/Login.jsx";
 import Register from "./Pages/Register.jsx";
@@ -10,6 +9,9 @@ import DeliveryDashboard from "./Dashboards/DeliveryDashboard.jsx";
 import RoleRoute from "./routes/RoleRoute.jsx";
 import Unauthorized from "./Pages/Unauthorized.jsx";
 import CreateShop from "./components/CreateShop.jsx";
+import EditShop from "./components/EditShop.jsx";
+import AddItem from "./components/AddItem.jsx";
+import EditItem from "./components/EditItem.jsx";
 
 const App = () => {
   return (
@@ -30,6 +32,12 @@ const App = () => {
         <Route element={<RoleRoute allowedRoles={["owner"]} />}>
           <Route path="/owner-dashboard" element={<OwnerDashboard />} />
           <Route path="/create-shop" element={<CreateShop />} />
+          <Route path="/edit-shop" element={<EditShop />} />
+          <Route path="/add-food-items/:shopId" element={<AddItem />} />
+          <Route
+            path="/edit-food-item/:shopId/:itemId"
+            element={<EditItem />}
+          />
         </Route>
 
         <Route element={<RoleRoute allowedRoles={["delivery"]} />}>

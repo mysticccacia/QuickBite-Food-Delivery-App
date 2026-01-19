@@ -34,6 +34,10 @@ const shopSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  item : [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Item",
+  }],
   createdAt: {
     type: Date,
     default: Date.now,

@@ -6,15 +6,19 @@ import { useAuth } from "../context/AuthContext";
 import { MdAddToPhotos } from "react-icons/md";
 import { MdOutlinePendingActions } from "react-icons/md";
 import { useCity } from "../context/CityContext";
+import { useNavigate } from "react-router-dom";
+import useShop from "../hooks/useShop";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const profileRef = useRef(null);
+  const navigate = useNavigate();
 
   const { user, handleLogout } = useAuth();
   const { city } = useCity();
+  const { shop, loading } = useShop();
   const firstLetter = user?.fullName?.charAt(0)?.toUpperCase() || "U";
 
   // 🔹 Close profile popup when clicking outside
@@ -66,7 +70,7 @@ const Navbar = () => {
           {/* ➕ Add Item (Owner Only) */}
           {user.role === "owner" && (
             <>
-              <button className="flex items-center gap-2 hover:text-[#fda860] transition text-gray-700">
+              <button  onClick={() => navigate(`/add-food-items/${shop._id}`)} className="flex items-center gap-2 hover:text-[#fda860] transition text-gray-700">
                 <MdAddToPhotos />
                 <span>Add Item</span>
               </button>
@@ -160,7 +164,7 @@ const Navbar = () => {
             {/* ➕ Add Item (Owner Only) */}
             {user.role === "owner" && (
               <>
-                <button className="flex items-center gap-2 text-gray-700 hover:text-[#fda860] transition">
+                <button   onClick={() => navigate(`/add-food-items/${shop._id}`)} className="flex items-center gap-2 text-gray-700 hover:text-[#fda860] transition">
                   <MdAddToPhotos size={18} />
                   <span>Add Item</span>
                 </button>

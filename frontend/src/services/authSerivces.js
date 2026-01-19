@@ -32,7 +32,6 @@ export const logout = async () => {
 export const verify = async () => {
   try {
     const response = await API.get("/user/verify");
-
     if (response?.data?.success) {
       return response.data;
     }

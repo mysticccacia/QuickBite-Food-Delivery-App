@@ -19,9 +19,15 @@ export const createShop = createAsyncThunk(
 // 🔹 EDIT SHOP
 export const editShop = createAsyncThunk(
   "shop/edit",
-  async ({ shopId, formData }, { rejectWithValue }) => {
+  async ({ shopId, data }, { rejectWithValue }) => {
     try {
-      const res = await API.put(`/shop/create/${shopId}`, formData);
+      console.log("Editing shop with ID:", shopId);
+      console.log("Form Data Entries:");
+      for (let pair of data.entries()) {
+        console.log(pair[0], pair[1]);
+      }
+      const res = await API.put(`/shop/create/${shopId}`, data);
+      console.log("Edit Shop Response:", res.data);
       return res.data;
     } catch (err) {
       return rejectWithValue(
@@ -52,6 +58,7 @@ const shopSlice = createSlice({
     shop: null,
     loading: false,
     error: null,
+     hasFetched: false,
   },
   reducers: {},
 
@@ -94,11 +101,13 @@ const shopSlice = createSlice({
         state.loading = false;
         state.shop = action.payload.shop || action.payload;
         state.error = null;
+            state.hasFetched = true; // ✅
       })
       .addCase(getMyShop.rejected, (state, action) => {
         state.loading = false;
         state.shop = null;
         state.error = action.payload;
+            state.hasFetched = true; // ✅
       });
   },
 });

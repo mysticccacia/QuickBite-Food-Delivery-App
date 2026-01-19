@@ -11,10 +11,12 @@ const useShop = ({ autoFetch = true } = {}) => {
   const shopState = useSelector((state) => state.shop);
 
   useEffect(() => {
-    if (autoFetch && !shopState.shop && !shopState.loading) {
+    if (autoFetch && !shopState.shop && !shopState.hasFetched && !shopState.loading) {
       dispatch(getMyShop());
     }
-  }, [dispatch, autoFetch, shopState.shop, shopState.loading]);
+  }, [dispatch, autoFetch,
+  shopState.shop,
+  shopState.loading,shopState.hasFetched]);
 
   return {
     ...shopState,

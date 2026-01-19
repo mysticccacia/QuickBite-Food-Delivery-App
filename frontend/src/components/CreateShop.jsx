@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import useShop from "../hooks/useShop";
 import { useCity } from "../context/CityContext";
 import { ImSpoonKnife } from "react-icons/im";
+import { ImCross } from "react-icons/im";
+
 
 const CreateShop = () => {
   const navigate = useNavigate();
@@ -40,7 +42,7 @@ const CreateShop = () => {
     }
   }, [city, state, address]);
 
-  /* ------------------ Image preview cleanup ------------------ */
+  /* ------------------ Cleanup preview ------------------ */
   useEffect(() => {
     return () => {
       if (preview) URL.revokeObjectURL(preview);
@@ -82,8 +84,6 @@ const CreateShop = () => {
     payload.append("longitude", longitude);
     payload.append("image", image);
 
-    
-
     try {
       await createShop(payload);
       alert("Shop created successfully");
@@ -98,13 +98,15 @@ const CreateShop = () => {
   if (cityError) return <p className="text-red-500">{cityError}</p>;
 
   return (
-    <div className="w-[40vw] mx-auto mt-10">
+    <div className="w-full px-4 sm:px-0 sm:w-[80vw] md:w-[50vw] lg:w-[40vw] mx-auto mt-6 sm:mt-10">
       {/* HEADER */}
+       <button className="absolute" onClick={() => navigate("/owner-dashboard")}><ImCross /></button>
       <div className="flex flex-col items-center justify-center w-full mb-4">
-        <div className="p-5 bg-amber-100 rounded-full">
-          <ImSpoonKnife size={50} className="text-amber-600" />
+        <div className="p-4 sm:p-5 bg-amber-100 rounded-full">
+          <ImSpoonKnife size={36} className="text-amber-600 sm:hidden" />
+          <ImSpoonKnife size={50} className="text-amber-600 hidden sm:block" />
         </div>
-        <h1 className="text-2xl text-zinc-700 font-bold mt-2">
+        <h1 className="text-xl sm:text-2xl text-zinc-700 font-bold mt-2">
           Create Shop
         </h1>
       </div>
@@ -112,86 +114,84 @@ const CreateShop = () => {
       {/* FORM */}
       <form
         onSubmit={handleSubmit}
-        className="flex shadow-2xl p-5 flex-col gap-3"
+        className="flex shadow-2xl p-4 sm:p-5 flex-col gap-4 rounded-md"
       >
         {/* NAME */}
-        <div className="w-full flex gap-2 items-center">
-          <label className="w-28 font-medium">Name:</label>
+        <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 sm:items-center">
+          <label className="sm:w-28 font-medium">Name</label>
           <input
             name="name"
             placeholder="Enter your Shop Name"
             onChange={handleChange}
             required
-            className="border w-full border-zinc-300 rounded-sm px-2 py-1"
+            className="border w-full border-zinc-300 rounded-sm px-3 py-2"
           />
         </div>
 
         {/* ADDRESS */}
-        <div className="w-full flex gap-2 items-center">
-          <label className="w-28 font-medium">Address:</label>
+        <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 sm:items-center">
+          <label className="sm:w-28 font-medium">Address</label>
           <input
             name="address"
             value={formData.address}
             onChange={handleChange}
             placeholder="Full Address"
             required
-            className="border w-full border-zinc-300 rounded-sm px-2 py-1"
+            className="border w-full border-zinc-300 rounded-sm px-3 py-2"
           />
         </div>
 
         {/* IMAGE */}
-        <div className="w-full flex gap-2 items-center">
-          <label className="w-28 font-medium">Image:</label>
+        <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 sm:items-center">
+          <label className="sm:w-28 font-medium">Image</label>
           <input
             type="file"
             accept="image/*"
             onChange={handleImageChange}
             required
-            className="border w-full border-zinc-300 rounded-sm px-2 py-1"
+            className="border w-full border-zinc-300 rounded-sm px-3 py-2"
           />
         </div>
 
         {/* IMAGE PREVIEW */}
         {preview && (
-          <div className="mt-3">
-            <p className="text-sm text-zinc-500 mb-1">Preview:</p>
+          <div>
+            <p className="text-sm text-zinc-500 mb-1">Preview</p>
             <img
               src={preview}
               alt="Shop Preview"
-              className="w-full h-48 object-cover rounded-md border"
+              className="w-full h-40 sm:h-48 object-cover rounded-md border"
             />
           </div>
         )}
 
         {/* CITY */}
-        <div className="w-full flex gap-2 items-center">
-          <label className="w-28 font-medium">City:</label>
+        <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 sm:items-center">
+          <label className="sm:w-28 font-medium">City</label>
           <input
             name="city"
             value={formData.city}
             onChange={handleChange}
-            placeholder="City"
             required
-            className="border w-full border-zinc-300 rounded-sm px-2 py-1"
+            className="border w-full border-zinc-300 rounded-sm px-3 py-2"
           />
         </div>
 
         {/* STATE */}
-        <div className="w-full flex gap-2 items-center">
-          <label className="w-28 font-medium">State:</label>
+        <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 sm:items-center">
+          <label className="sm:w-28 font-medium">State</label>
           <input
             name="state"
             value={formData.state}
             onChange={handleChange}
-            placeholder="State"
             required
-            className="border w-full border-zinc-300 rounded-sm px-2 py-1"
+            className="border w-full border-zinc-300 rounded-sm px-3 py-2"
           />
         </div>
 
         <button
           disabled={loading || cityLoading}
-          className="bg-orange-600 text-white py-2 rounded disabled:opacity-50"
+          className="bg-orange-600 text-white py-2.5 rounded font-medium disabled:opacity-50"
         >
           {loading ? "Creating..." : "Create Shop"}
         </button>
